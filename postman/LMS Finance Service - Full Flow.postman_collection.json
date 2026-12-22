@@ -1,0 +1,270 @@
+{
+  "info": {
+    "_postman_id": "7d9837a8-0837-436f-a8a9-1eaac05f6a3d",
+    "name": "LMS Finance Service - Full Flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49703155"
+  },
+  "item": [
+    {
+      "name": "1. Create Fee Structure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courseId\": \"JAVA-101\",\n  \"totalAmount\": 10000.0,\n  \"currency\": \"INR\",\n  \"installmentsAllowed\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/fee-structures",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fee-structures"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Fee Structure",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/fee-structures/JAVA-101",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fee-structures",
+            "JAVA-101"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Generate Invoice",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"STU-101\",\n  \"courseId\": \"JAVA-101\",\n  \"discountPercent\": 10.0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/invoices",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "invoices"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Partial Payment (4000 INR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "pay-stu101-part1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": 1,\n  \"amount\": 2000.0,\n  \"paymentMethod\": \"UPI\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Final Payment (5000 INR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "pay-stu101-part2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": 1,\n  \"amount\": 5000.0,\n  \"paymentMethod\": \"CARD\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6a. Idempotent Retry (Same Key - No Duplicate)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "pay-stu101-part2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invoiceId\": 1,\n  \"amount\": 5000.0,\n  \"paymentMethod\": \"CARD\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6b. List Invoice Payments (Verify No Duplicate)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/invoices/1/payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "invoices",
+            "1",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Partial Refund (1500 INR on Payment 2)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 1500.0,\n  \"reason\": \"Scholarship adjustment\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/payments/2/refund",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments",
+            "2",
+            "refund"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. Get Invoice Details (Verify Status Reverted to PARTIALLY_PAID)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/invoices/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "invoices",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "9. Get Student Balance Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/STU-101/balance",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            "STU-101",
+            "balance"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
