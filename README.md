@@ -93,5 +93,5 @@ mvn test
 | `GET` | `/api/students/{studentId}/balance` | Get student financial summary |
 
 ## Postman Collection
-Import `postman/LMS_Finance_Service.postman_collection.json` into Postman to run the full end-to-end flow:
+Import `postman/LMS Finance Service - Full Flow.postman_collection.json` into Postman to run the full end-to-end flow:
 `Create Fee Structure -> Generate Invoice -> Partial Payment -> Final Payment -> Idempotent Retry -> Partial Refund -> Balance Summary`.
