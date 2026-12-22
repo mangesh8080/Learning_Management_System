@@ -48,11 +48,20 @@ A Spring Boot backend service for managing course fee structures, student invoic
 
 ### Option 1: MySQL (Default)
 1. Ensure MySQL is running on `localhost:3306`.
-2. Update `spring.datasource.username` and `spring.datasource.password` in `src/main/resources/application.properties`.
+2. Provide your database credentials via environment variables (never commit real passwords to Git):
+   - `DB_URL` *(optional — defaults to `jdbc:mysql://localhost:3306/lms_finance?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true`)*
+   - `DB_USERNAME` *(optional — defaults to `root`)*
+   - `DB_PASSWORD` *(your local MySQL password — defaults to empty)*
 3. Run:
-   ```bash
-   mvn spring-boot:run
-   ```
+   - **Git Bash / macOS / Linux:**
+     ```bash
+     DB_PASSWORD=your_mysql_password mvn spring-boot:run
+     ```
+   - **PowerShell:**
+     ```powershell
+     \$env:DB_PASSWORD="your_mysql_password"; mvn spring-boot:run
+     ```
+   - **Eclipse / STS:** Add `DB_PASSWORD` under **Run As → Run Configurations → Spring Boot App → Environment**, then click **Run**.
 
 ### Option 2: H2 In-Memory Database
 1. Comment out the MySQL block and uncomment the H2 block in `src/main/resources/application.properties`.
